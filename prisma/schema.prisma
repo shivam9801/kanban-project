@@ -1,0 +1,54 @@
+generator client {
+    provider = "prisma-client-js"
+}
+datasource db {
+    provider = "mysql"
+    url = env("DATABASE_URL")
+}
+model User {
+    id  Int @id @default(autoincrement())
+    email  String @unique
+    passwordHash  String 
+    role  String 
+    createdAt DateTime @default(now())
+}
+model Board {
+    id  Int @id @default(autoincrement())
+    title  String @unique
+    ownerId  Int 
+    deletedAt  DateTime? @default(null) 
+    owner   User @relation(fields: [ownerId], references: [id])
+    Columns Column[]
+    members BoardMember
+}
+model BoardMember {
+    id  Int @id @default(autoincrement())
+    boardId  Int
+    userId  Int 
+    role  String
+}
+model Column {
+    id  Int @id @default(autoincrement())
+    boardId  Int
+    title  String 
+    position  Int 
+    deletedAt DateTime? @default(null)
+    cards Card[]
+}
+model Card {
+    id  Int @id @default(autoincrement())
+    columnId  Int
+    title  String 
+    description  String? 
+    createdAt DateTime @default(now())
+    task Task[]
+}
+model Task {
+    id  Int @id @default(autoincrement())
+    cardId  Int
+    queueId  String @unique
+    state   String
+    ttlms Int 
+    enqueuedAt  DateTime @default(now()) 
+    attempts Int @default(0)
+}
